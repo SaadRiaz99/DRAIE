@@ -9,5 +9,8 @@
     } catch (error) {
       document.documentElement.dataset.theme = "light";
     }
+    /* Match the browser bar to the theme where the layout offers both. */
+    var meta = document.querySelector('meta[name="theme-color"][data-dark]');
+    if (meta) meta.content = meta.dataset[document.documentElement.dataset.theme] || meta.content;
   })();
 </script>

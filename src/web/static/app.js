@@ -61,6 +61,8 @@
         /* storage can be blocked; the theme still applies for this page */
       }
       syncThemeButtons();
+      const themeMeta = document.querySelector('meta[name="theme-color"][data-dark]');
+      if (themeMeta) themeMeta.content = themeMeta.dataset[next] || themeMeta.content;
     });
   });
   syncThemeButtons();

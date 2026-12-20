@@ -1,7 +1,7 @@
 {# Versioned URL for a static asset. Static files are served without
    Cache-Control, so browsers may keep stale copies; bump ASSET_TAG when
    app.css or app.js change so every page fetches the new file. #}
-{% set ASSET_TAG = "ui3" %}
+{% set ASSET_TAG = "ui4" %}
 {% macro asset(path) -%}
   {{ url_for('static', path=path) }}?v={{ settings.version }}-{{ ASSET_TAG }}
 {%- endmacro %}
