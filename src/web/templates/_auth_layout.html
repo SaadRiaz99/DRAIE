@@ -1,0 +1,100 @@
+<!doctype html>
+{# Full-bleed split layout shared by the sign-in and registration pages.
+   Child templates fill: head_title, head_description, visual_eyebrow,
+   visual_title, visual_tagline, visual_image, visual_cards, highlights,
+   top_link and form. #}
+{% from "_auth.html" import theme_swap with context %}
+{% from "_icons.html" import icon %}
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="{% block head_description %}DRAIE — Disaster Resource Allocator &amp; Inventory Engine{% endblock %}">
+  <meta name="theme-color" content="#0b1224">
+  <title>{% block head_title %}DRAIE{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', path='app.css') }}">
+  <link rel="icon" href="{{ url_for('static', path='favicon.svg') }}" type="image/svg+xml">
+  {% block preload %}{% endblock %}
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("draie-theme");
+        var dark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+        document.documentElement.dataset.theme = saved || (dark ? "dark" : "light");
+      } catch (error) {
+        document.documentElement.dataset.theme = "light";
+      }
+    })();
+  </script>
+</head>
+<body class="auth-v2 {% block body_class %}{% endblock %}">
+  <a class="skip-link" href="#{% block skip_target %}main-content{% endblock %}">Skip to form</a>
+
+  <div class="auth-page">
+    <aside class="auth-visual" aria-labelledby="auth-visual-title">
+      <div class="auth-visual-bg" aria-hidden="true">
+        <span class="auth-topo"></span>
+        <span class="auth-blob auth-blob-1"></span>
+        <span class="auth-blob auth-blob-2"></span>
+      </div>
+
+      <header class="auth-visual-top">
+        <a class="auth-brand" href="/login" aria-label="DRAIE home">
+          <img src="{{ url_for('static', path='favicon.svg') }}" width="40" height="40" alt="">
+          <span>
+            <strong>DRAIE</strong>
+            <small>Disaster Resource Allocator</small>
+          </span>
+        </a>
+        <span class="auth-live-pill"><span class="auth-live-dot" aria-hidden="true"></span> Live relief network</span>
+      </header>
+
+      <div class="auth-visual-copy">
+        <span class="auth-eyebrow">{% block visual_eyebrow %}{% endblock %}</span>
+        <h1 id="auth-visual-title">{% block visual_title %}{% endblock %}</h1>
+        <p>{% block visual_tagline %}{% endblock %}</p>
+      </div>
+
+      <figure class="auth-figure">
+        {% block visual_image %}{% endblock %}
+        <div class="auth-float-layer" aria-hidden="true">
+          {% block visual_cards %}{% endblock %}
+        </div>
+      </figure>
+
+      <ul class="auth-highlights">
+        {% block highlights %}{% endblock %}
+      </ul>
+    </aside>
+
+    <main class="auth-main" id="main-content">
+      <div class="auth-main-top">
+        <a class="auth-brand auth-brand-compact" href="/login" aria-label="DRAIE home">
+          <img src="{{ url_for('static', path='favicon.svg') }}" width="34" height="34" alt="">
+          <strong>DRAIE</strong>
+        </a>
+        <div class="auth-main-actions">
+          {% block top_link %}{% endblock %}
+          <button class="icon-btn" type="button" data-theme-toggle
+                  aria-label="Switch colour theme" aria-pressed="false">
+            {{ theme_swap(18) }}
+          </button>
+        </div>
+      </div>
+
+      <div class="auth-panel">
+        {% block form %}{% endblock %}
+      </div>
+
+      <footer class="auth-main-foot">
+        <span>DRAIE v{{ settings.version }}</span>
+        <span class="dot" aria-hidden="true"></span>
+        <span>{{ icon('lock', 11) }} Encrypted session · CSRF protected</span>
+      </footer>
+    </main>
+  </div>
+
+  <p class="sr-only" aria-live="polite" data-announcer></p>
+  <script src="{{ url_for('static', path='app.js') }}" defer></script>
+</body>
+</html>
