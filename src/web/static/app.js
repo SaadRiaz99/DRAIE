@@ -168,6 +168,25 @@
   });
 
   /* ------------------------------------------------------------------ */
+  /* Caps Lock hint on password fields (a hint only)                     */
+  /* ------------------------------------------------------------------ */
+  document.querySelectorAll("[data-caps-watch]").forEach(function (input) {
+    const field = input.closest(".form-field");
+    const hint = field ? field.querySelector("[data-caps-hint]") : null;
+    if (!hint) return;
+    const check = function (event) {
+      if (typeof event.getModifierState !== "function") return;
+      const on = event.getModifierState("CapsLock");
+      if (hint.hidden === !on) return;
+      hint.hidden = !on;
+      if (on) announce("Caps Lock is on");
+    };
+    input.addEventListener("keydown", check);
+    input.addEventListener("keyup", check);
+    input.addEventListener("blur", function () { hint.hidden = true; });
+  });
+
+  /* ------------------------------------------------------------------ */
   /* Table status filter chips                                           */
   /* ------------------------------------------------------------------ */
   document.querySelectorAll("[data-table-filter]").forEach(function (group) {
