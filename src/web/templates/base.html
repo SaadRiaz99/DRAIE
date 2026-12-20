@@ -6,7 +6,7 @@
   <meta name="description" content="DRAIE — Disaster Resource Allocator & Inventory Engine">
   <meta name="theme-color" content="#0a1120">
   <title>{% block title %}{{ page_title }} · DRAIE{% endblock %}</title>
-  <link rel="stylesheet" href="{{ url_for('static', path='app.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', path='app.css') }}?v={{ settings.version }}-ui3">
   <link rel="icon" href="{{ url_for('static', path='favicon.svg') }}" type="image/svg+xml">
   <script>
     (function () {
@@ -190,6 +190,6 @@
     </main>
   </div>
 
-  <script src="{{ url_for('static', path='app.js') }}" defer></script>
+  <script src="{{ url_for('static', path='app.js') }}?v={{ settings.version }}-ui3" defer></script>
 </body>
 </html>

@@ -12,7 +12,7 @@
   <meta name="description" content="{% block head_description %}DRAIE — Disaster Resource Allocator &amp; Inventory Engine{% endblock %}">
   <meta name="theme-color" content="#0b1224">
   <title>{% block head_title %}DRAIE{% endblock %}</title>
-  <link rel="stylesheet" href="{{ url_for('static', path='app.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', path='app.css') }}?v={{ settings.version }}-ui3">
   <link rel="icon" href="{{ url_for('static', path='favicon.svg') }}" type="image/svg+xml">
   {% block preload %}{% endblock %}
   <script>
@@ -95,6 +95,6 @@
   </div>
 
   <p class="sr-only" aria-live="polite" data-announcer></p>
-  <script src="{{ url_for('static', path='app.js') }}" defer></script>
+  <script src="{{ url_for('static', path='app.js') }}?v={{ settings.version }}-ui3" defer></script>
 </body>
 </html>
