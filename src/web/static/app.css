@@ -2522,8 +2522,7 @@ input.is-filled { border-color: var(--accent); }
   display: flex;
   align-items: center;
   gap: 10px;
-  min-width: 190px;
-  max-width: 240px;
+  width: 250px;
   padding: 10px 12px;
   border-radius: 14px;
   color: #fff;
@@ -2548,7 +2547,7 @@ input.is-filled { border-color: var(--accent); }
 .float-card .fc-icon.alert { background: rgba(239, 68, 68, .24); color: #fca5a5; }
 .float-card .fc-body { min-width: 0; flex: 1; }
 .float-card strong { display: block; font-size: 12.5px; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.float-card small { display: block; font-size: 11px; color: #a9b8d4; white-space: nowrap; }
+.float-card small { display: block; font-size: 11px; color: #a9b8d4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .float-card .fc-tag {
   flex: none;
   font-size: 10px;
