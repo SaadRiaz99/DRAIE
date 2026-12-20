@@ -2775,3 +2775,4 @@ input.is-filled { border-color: var(--accent); }
 @media (max-width: 640px) {
   .auth-main::before { display: none; }
 }
+.float-card.fc-pos-3 { width: 272px; }
