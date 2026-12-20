@@ -2515,3 +2515,81 @@ input.is-filled { border-color: var(--accent); }
 }
 .auth-main-foot .dot { width: 4px; height: 4px; border-radius: 50%; background: var(--border-strong); }
 .auth-main-foot .icon { vertical-align: -1px; }
+
+/* Floating glass cards over the auth illustration (decorative previews) */
+.float-card {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 190px;
+  max-width: 240px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  color: #fff;
+  background: rgba(15, 23, 42, .62);
+  border: 1px solid rgba(255, 255, 255, .14);
+  box-shadow: 0 18px 40px rgba(2, 6, 23, .45), inset 0 1px 0 rgba(255, 255, 255, .08);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+.float-card .fc-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  background: rgba(99, 102, 241, .28);
+  color: #c7d2fe;
+}
+.float-card .fc-icon.ok { background: rgba(16, 185, 129, .24); color: #6ee7b7; }
+.float-card .fc-icon.warn { background: rgba(245, 158, 11, .24); color: #fcd34d; }
+.float-card .fc-icon.alert { background: rgba(239, 68, 68, .24); color: #fca5a5; }
+.float-card .fc-body { min-width: 0; flex: 1; }
+.float-card strong { display: block; font-size: 12.5px; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.float-card small { display: block; font-size: 11px; color: #a9b8d4; white-space: nowrap; }
+.float-card .fc-tag {
+  flex: none;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(16, 185, 129, .2);
+  color: #6ee7b7;
+}
+.float-card .fc-tag.alert { background: rgba(239, 68, 68, .2); color: #fca5a5; }
+.float-card .fc-tag.warn { background: rgba(245, 158, 11, .2); color: #fcd34d; }
+.float-card .fc-meter {
+  display: block;
+  height: 4px;
+  margin-top: 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .12);
+  overflow: hidden;
+}
+.float-card .fc-meter i {
+  display: block;
+  height: 100%;
+  width: var(--fill, 60%);
+  border-radius: inherit;
+  background: linear-gradient(90deg, #34d399, #10b981);
+  transform-origin: left center;
+}
+.float-card .fc-meter.alert i { background: linear-gradient(90deg, #f97316, #ef4444); }
+.fc-pos-1 { top: 4%; left: 0; }
+.fc-pos-2 { top: 34%; right: 0; }
+.fc-pos-3 { bottom: 4%; left: 8%; }
+
+@keyframes float-y { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+@keyframes card-in { from { opacity: 0; transform: translateY(16px) scale(.94); } to { opacity: 1; transform: none; } }
+@keyframes meter-fill { from { transform: scaleX(0); } }
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Outer element does the one-off entrance, the card itself bobs forever. */
+  .float-card { animation: card-in 600ms var(--ease-emphasized) backwards, float-y 7s ease-in-out 600ms infinite; }
+  .fc-pos-1 { animation-delay: 350ms, 950ms; }
+  .fc-pos-2 { animation-delay: 550ms, 2.4s; animation-duration: 600ms, 8s; }
+  .fc-pos-3 { animation-delay: 750ms, 3.6s; animation-duration: 600ms, 6.5s; }
+  .float-card .fc-meter i { animation: meter-fill 1.1s var(--ease-standard) 900ms backwards; }
+}
