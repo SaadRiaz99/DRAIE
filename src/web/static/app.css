@@ -2918,3 +2918,60 @@ input.is-filled { border-color: var(--accent); }
   .auth-panel > .auth-alert-error { animation: shake 420ms var(--ease-standard) 220ms backwards; }
   .auth-panel > .auth-alert-success { animation: fade-rise var(--motion-base) var(--ease-standard) backwards; }
 }
+
+/* Auth responsive */
+@media (max-width: 1200px) {
+  .auth-visual { padding: 28px 32px 26px; }
+  .float-card { width: 224px; }
+  .auth-main { padding: 20px 28px 18px; }
+}
+
+@media (max-width: 1024px) {
+  .auth-page { grid-template-columns: minmax(0, 1fr); }
+  .auth-visual {
+    position: relative;
+    height: auto;
+    min-height: 0;
+    padding: 22px 28px 0;
+    gap: 14px;
+  }
+  .auth-visual-copy { max-width: 640px; }
+  .auth-visual-copy h1 { font-size: 30px; }
+  .auth-figure { flex: none; height: 250px; margin-bottom: -6px; }
+  .auth-figure-img { max-height: 250px; }
+  .auth-highlights { display: none; }
+  .auth-float-layer .fc-pos-3 { display: none; }
+  .float-card { width: 210px; }
+  .auth-main { min-height: 0; padding: 18px 24px 20px; }
+  .auth-panel { padding: 28px 0 36px; justify-content: flex-start; }
+}
+
+@media (max-width: 640px) {
+  .auth-visual { padding: 16px 16px 0; gap: 10px; }
+  .auth-brand img { width: 34px; height: 34px; }
+  .auth-brand strong { font-size: 16px; }
+  .auth-brand small, .auth-live-pill { display: none; }
+  .auth-visual-copy h1 { font-size: 23px; margin-top: 6px; }
+  .auth-visual-copy p, .auth-eyebrow { display: none; }
+  .auth-figure { height: 170px; }
+  .auth-figure-img { max-height: 170px; }
+  .auth-float-layer { display: none; }
+  .auth-main { padding: 14px 16px 18px; }
+  .auth-main-top { position: absolute; top: -56px; right: 16px; }
+  .auth-panel { padding: 18px 0 28px; gap: 16px; }
+  .auth-panel-head h2 { font-size: 24px; }
+  .auth-panel-head p { font-size: 13px; }
+  .hide-sm { display: none; }
+  .auth-top-link { padding: 8px 12px; background: var(--surface); }
+  .auth-top-link.is-back span { display: none; }
+  .demo-cards { grid-template-columns: minmax(0, 1fr); }
+  .stepper-text small { display: none; }
+  .step-actions-split { flex-direction: column-reverse; }
+  .step-actions-split .btn { width: 100%; }
+}
+
+@media (max-width: 420px) {
+  .plan-options { grid-template-columns: minmax(0, 1fr); }
+  .stepper { gap: 8px; }
+  .stepper-text strong { font-size: 11.5px; }
+}
