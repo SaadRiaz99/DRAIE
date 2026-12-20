@@ -27,7 +27,7 @@
   <div class="layout">
     <div class="sidebar-backdrop" data-menu-close aria-hidden="true"></div>
 
-    <aside class="sidebar" id="sidebar">
+    <aside class="sidebar" id="sidebar" aria-label="Sidebar">
       <a class="brand" href="/dashboard" aria-label="DRAIE dashboard">
         <span class="brand-mark">D</span>
         <span>
@@ -108,9 +108,9 @@
         <div class="sidebar-footer-row">
           <button class="theme-toggle" type="button" data-theme-toggle
                   aria-label="Switch colour theme" aria-pressed="false">
-            <span class="theme-dot">
-              <span data-theme-icon="moon">{{ icon('moon', 13) }}</span>
-              <span data-theme-icon="sun">{{ icon('sun', 13) }}</span>
+            <span class="theme-dot theme-swap" aria-hidden="true">
+              <span class="icon-moon" data-theme-icon="moon">{{ icon('moon', 13) }}</span>
+              <span class="icon-sun" data-theme-icon="sun">{{ icon('sun', 13) }}</span>
             </span>
             <span data-theme-label>Dark mode</span>
           </button>
@@ -146,8 +146,10 @@
         <div class="topbar-actions">
           <button class="icon-btn" type="button" data-theme-toggle
                   aria-label="Switch colour theme" aria-pressed="false">
-            <span class="icon-moon">{{ icon('moon', 18) }}</span>
-            <span class="icon-sun">{{ icon('sun', 18) }}</span>
+            <span class="theme-swap" aria-hidden="true">
+              <span class="icon-moon">{{ icon('moon', 18) }}</span>
+              <span class="icon-sun">{{ icon('sun', 18) }}</span>
+            </span>
           </button>
           {% if current_user %}
             <div class="topbar-user">
@@ -162,15 +164,23 @@
       </header>
 
       {% if flash %}
-        <div class="flash flash-{{ flash.category }}" role="status" data-autohide>
-          <span class="flash-text">{{ flash.message }}</span>
-          <button class="flash-close" type="button" data-dismiss aria-label="Dismiss message">
-            {{ icon('x', 14) }}
-          </button>
+        <div class="toast-region" aria-live="polite">
+          <div class="flash flash-toast flash-{{ flash.category }}" role="status" data-autohide>
+            <span class="flash-icon" aria-hidden="true">
+              {{ icon('alert' if flash.category in ('error', 'warning') else 'check-circle', 16) }}
+            </span>
+            <span class="flash-text">{{ flash.message }}</span>
+            <button class="flash-close" type="button" data-dismiss aria-label="Dismiss message">
+              {{ icon('x', 14) }}
+            </button>
+            <span class="flash-progress" aria-hidden="true"></span>
+          </div>
         </div>
       {% endif %}
 
-      {% block content %}{% endblock %}
+      <div class="page-content page-enter">
+        {% block content %}{% endblock %}
+      </div>
 
       <footer class="app-footer">
         <span>DRAIE — Disaster Resource Allocator &amp; Inventory Engine</span>

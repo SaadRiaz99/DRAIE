@@ -106,6 +106,8 @@
                       {% if can_delete %}
                         <form method="post"
                               action="/{{ entity.section }}/{{ row.id }}/delete"
+                              data-confirm="Delete this {{ entity.entity }}? This cannot be undone."
+                              data-confirm-title="Delete {{ row.get('name') or (entity.entity ~ ' #' ~ row.id) }}"
                               onsubmit="return confirm('Delete this {{ entity.entity }}? This cannot be undone.');">
                           <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
                           <button class="btn btn-small btn-icon btn-danger" type="submit"
