@@ -1,0 +1,13 @@
+{# Applies the saved or system theme before first paint so pages never
+   flash the wrong colours. Included in the <head> of every layout. #}
+<script>
+  (function () {
+    try {
+      var saved = localStorage.getItem("draie-theme");
+      var dark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+      document.documentElement.dataset.theme = saved || (dark ? "dark" : "light");
+    } catch (error) {
+      document.documentElement.dataset.theme = "light";
+    }
+  })();
+</script>

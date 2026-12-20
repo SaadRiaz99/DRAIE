@@ -15,17 +15,7 @@
   <link rel="stylesheet" href="{{ url_for('static', path='app.css') }}?v={{ settings.version }}-ui3">
   <link rel="icon" href="{{ url_for('static', path='favicon.svg') }}" type="image/svg+xml">
   {% block preload %}{% endblock %}
-  <script>
-    (function () {
-      try {
-        var saved = localStorage.getItem("draie-theme");
-        var dark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
-        document.documentElement.dataset.theme = saved || (dark ? "dark" : "light");
-      } catch (error) {
-        document.documentElement.dataset.theme = "light";
-      }
-    })();
-  </script>
+  {% include "_theme_boot.html" %}
 </head>
 <body class="auth-v2 {% block body_class %}{% endblock %}">
   <a class="skip-link" href="#{% block skip_target %}main-content{% endblock %}">Skip to form</a>
