@@ -51,7 +51,7 @@
     </div>
     <div class="hero-visual" aria-label="Stock health summary">
       <span class="online-dot" aria-hidden="true"></span>
-      <span class="hero-visual-value">{{ '%.0f'|format(healthy_pct) }}%</span>
+      <span class="hero-visual-value" data-count="{{ '%.0f'|format(healthy_pct) }}" data-count-suffix="%">{{ '%.0f'|format(healthy_pct) }}%</span>
       <span class="hero-visual-label">Stock health</span>
       <span class="hero-visual-sub">{{ healthy }} of {{ total_resources }} healthy</span>
     </div>
@@ -79,11 +79,25 @@
         <a class="btn btn-small" href="/inventory">View inventory</a>
       </div>
       <div class="health-grid">
-        <div class="health-ring"
-             style="background: conic-gradient(#10b981 0 {{ '%.1f'|format(healthy_pct) }}%, #f59e0b {{ '%.1f'|format(healthy_pct) }}% {{ '%.1f'|format(mid_pct) }}%, #ef4444 {{ '%.1f'|format(mid_pct) }}% 100%);"
-             role="img" aria-label="Stock health {{ '%.0f'|format(healthy_pct) }} percent">
-          <div class="health-ring-core">
-            <strong>{{ '%.0f'|format(healthy_pct) }}%</strong>
+        <div class="health-ring" role="img"
+             aria-label="Stock health {{ '%.0f'|format(healthy_pct) }} percent: {{ healthy }} in stock, {{ low_only }} low, {{ out_count }} out of stock">
+          <svg class="health-ring-svg" viewBox="0 0 42 42" aria-hidden="true" focusable="false">
+            <circle class="ring-track" cx="21" cy="21" r="15.915"/>
+            {% if healthy_pct > 0 %}
+              <circle class="ring-seg ring-ok" cx="21" cy="21" r="15.915"
+                      style="--seg: {{ '%.2f'|format(healthy_pct) }}; --start: 0; --order: 0"/>
+            {% endif %}
+            {% if low_pct > 0 %}
+              <circle class="ring-seg ring-low" cx="21" cy="21" r="15.915"
+                      style="--seg: {{ '%.2f'|format(low_pct) }}; --start: {{ '%.2f'|format(healthy_pct) }}; --order: 1"/>
+            {% endif %}
+            {% if out_pct > 0 %}
+              <circle class="ring-seg ring-out" cx="21" cy="21" r="15.915"
+                      style="--seg: {{ '%.2f'|format(out_pct) }}; --start: {{ '%.2f'|format(mid_pct) }}; --order: 2"/>
+            {% endif %}
+          </svg>
+          <div class="health-ring-core" aria-hidden="true">
+            <strong data-count="{{ '%.0f'|format(healthy_pct) }}" data-count-suffix="%">{{ '%.0f'|format(healthy_pct) }}%</strong>
             <span>Healthy</span>
           </div>
         </div>
@@ -104,7 +118,7 @@
             <strong>{{ out_count }}</strong>
           </div>
           <div class="health-legend-item muted">
-            <span class="swatch" style="background: var(--border-strong)"></span>
+            <span class="swatch swatch-total"></span>
             <span>Total tracked</span>
             <strong>{{ total_resources }}</strong>
           </div>
@@ -119,7 +133,7 @@
           <p class="muted">Jump straight to the task you need.</p>
         </div>
       </div>
-      <div class="quick-actions">
+      <div class="quick-actions stagger">
         {% if current_user.role in ('Admin', 'Manager', 'Coordinator') %}
           <a class="quick-action" href="/inventory/new">
             <span class="qa-icon">{{ icon('plus', 18) }}</span>
@@ -215,7 +229,7 @@
                 <td data-label="Name"><strong>{{ row.name }}</strong></td>
                 <td data-label="Category">{{ row.category }}</td>
                 <td data-label="Stock level">
-                  <div style="display:flex;align-items:center;gap:10px;min-width:140px">
+                  <div class="meter-cell">
                     <span class="meter {{ 'meter-out' if row.status == 'Out of Stock' else 'meter-low' }}">
                       <span style="width: {{ '%.0f'|format(ratio) }}%"></span>
                     </span>
@@ -251,7 +265,7 @@
         <a class="btn btn-small" href="/allocations">View all</a>
       </div>
       {% if recent_allocations %}
-        <div class="feed">
+        <div class="feed stagger">
           {% for allocation in recent_allocations %}
             <div class="feed-item">
               <span class="feed-icon">{{ icon('swap', 17) }}</span>
@@ -291,7 +305,7 @@
         <a class="btn btn-small" href="/regions">Open</a>
       </div>
       {% if regions %}
-        <div class="region-list">
+        <div class="region-list stagger">
           {% for region in regions[:5] %}
             <div class="region-item">
               <span class="region-dot {{ (region.risk_level or 'low')|lower }}"></span>
