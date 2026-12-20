@@ -2882,3 +2882,39 @@ input.is-filled { border-color: var(--accent); }
   clip: rect(0, 0, 0, 0);
   white-space: nowrap;
 }
+
+/* Auth motion: slow ambient background + staggered entrance */
+@keyframes topo-pan { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(-480px, -240px, 0); } }
+@keyframes blob-a { 0%, 100% { transform: translate(0, 0) scale(1); } 50% { transform: translate(-60px, 50px) scale(1.15); } }
+@keyframes blob-b { 0%, 100% { transform: translate(0, 0) scale(1.05); } 50% { transform: translate(70px, -40px) scale(.92); } }
+@keyframes figure-in { from { opacity: 0; transform: translateY(24px) scale(.97); } to { opacity: 1; transform: none; } }
+@keyframes figure-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+
+@media (prefers-reduced-motion: no-preference) {
+  .auth-topo { animation: topo-pan 90s linear infinite; }
+  .auth-blob-1 { animation: blob-a 24s ease-in-out infinite; }
+  .auth-blob-2 { animation: blob-b 28s ease-in-out infinite; }
+  .auth-live-dot::after { animation: pulse-ring 2s var(--ease-standard) infinite; }
+
+  .auth-visual-top { animation: fade-in var(--motion-slow) ease backwards; }
+  .auth-visual-copy > * { animation: fade-rise 520ms var(--ease-standard) backwards; }
+  .auth-visual-copy > :nth-child(2) { animation-delay: 80ms; }
+  .auth-visual-copy > :nth-child(3) { animation-delay: 160ms; }
+  .auth-figure-img {
+    animation: figure-in 700ms var(--ease-standard) 120ms backwards, figure-bob 9s ease-in-out 900ms infinite;
+  }
+  .auth-highlights li { animation: fade-rise var(--motion-slow) var(--ease-standard) backwards; }
+  .auth-highlights li:nth-child(1) { animation-delay: 300ms; }
+  .auth-highlights li:nth-child(2) { animation-delay: 360ms; }
+  .auth-highlights li:nth-child(3) { animation-delay: 420ms; }
+
+  .auth-panel > * { animation: fade-rise 420ms var(--ease-standard) backwards; }
+  .auth-panel > :nth-child(2) { animation-delay: 50ms; }
+  .auth-panel > :nth-child(3) { animation-delay: 100ms; }
+  .auth-panel > :nth-child(4) { animation-delay: 150ms; }
+  .auth-panel > :nth-child(5) { animation-delay: 200ms; }
+  .auth-panel > :nth-child(n+6) { animation-delay: 240ms; }
+  /* the error alert keeps its shake */
+  .auth-panel > .auth-alert-error { animation: shake 420ms var(--ease-standard) 220ms backwards; }
+  .auth-panel > .auth-alert-success { animation: fade-rise var(--motion-base) var(--ease-standard) backwards; }
+}
