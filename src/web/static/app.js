@@ -311,6 +311,122 @@
 
 
   /* ------------------------------------------------------------------ */
+  /* Two-step registration (progressive: without JS both steps show)     */
+  /* ------------------------------------------------------------------ */
+  document.querySelectorAll("form[data-steps]").forEach(function (form) {
+    const steps = Array.from(form.querySelectorAll("[data-step]"));
+    const stepper = document.querySelector("[data-stepper]");
+    if (steps.length < 2) return;
+    let current = 0;
+
+    form.classList.add("is-stepped");
+    form.noValidate = true; /* we run the same native checks per step */
+    if (stepper) stepper.hidden = false;
+    document.querySelectorAll("[data-step-only]").forEach(function (el) { el.hidden = false; });
+
+    function fieldsOf(step) {
+      return Array.from(step.querySelectorAll("input, select, textarea"))
+        .filter(function (el) { return el.type !== "hidden" && !el.disabled; });
+    }
+
+    function stepIsValid(index) {
+      const invalid = fieldsOf(steps[index]).find(function (el) { return !el.checkValidity(); });
+      if (!invalid) return true;
+      if (index !== current) show(index, false);
+      window.setTimeout(function () { invalid.reportValidity(); invalid.focus(); }, 30);
+      return false;
+    }
+
+    function updateSummary() {
+      const target = form.querySelector("[data-step-summary-text]");
+      if (!target) return;
+      const value = function (name) {
+        const el = form.querySelector('[name="' + name + '"]' + (name === "plan" ? ":checked" : ""));
+        return el ? el.value.trim() : "";
+      };
+      const parts = [value("name"), value("code").toUpperCase(), value("plan") && value("plan") + " plan"]
+        .filter(Boolean);
+      target.textContent = parts.join(" · ");
+    }
+
+    function show(index, focus) {
+      const forward = index > current;
+      steps.forEach(function (step, i) {
+        const active = i === index;
+        step.hidden = !active;
+        step.classList.remove("step-in-forward", "step-in-back");
+        if (active && motionOK() && index !== current) {
+          void step.offsetWidth;
+          step.classList.add(forward ? "step-in-forward" : "step-in-back");
+        }
+      });
+      current = index;
+      if (stepper) {
+        stepper.dataset.current = String(index + 1);
+        stepper.querySelectorAll("[data-step-indicator]").forEach(function (item) {
+          const n = Number(item.dataset.stepIndicator) - 1;
+          item.classList.toggle("is-current", n === index);
+          item.classList.toggle("is-done", n < index);
+          if (n === index) item.setAttribute("aria-current", "step");
+          else item.removeAttribute("aria-current");
+        });
+      }
+      if (index === 1) updateSummary();
+      if (focus) {
+        const first = fieldsOf(steps[index]).find(function (el) { return !el.value; }) || fieldsOf(steps[index])[0];
+        if (first) window.setTimeout(function () { first.focus(); }, 60);
+        const legend = steps[index].querySelector("legend");
+        announce("Step " + (index + 1) + " of " + steps.length + (legend ? ": " + legend.textContent.trim() : ""));
+      }
+    }
+
+    form.querySelectorAll("[data-step-next]").forEach(function (button) {
+      button.addEventListener("click", function () {
+        if (stepIsValid(current)) show(current + 1, true);
+      });
+    });
+    form.querySelectorAll("[data-step-prev]").forEach(function (button) {
+      button.addEventListener("click", function () { show(current - 1, true); });
+    });
+
+    /* "Go to field" in the server error opens the right step first. */
+    document.querySelectorAll("[data-step-jump]").forEach(function (link) {
+      link.addEventListener("click", function (event) {
+        const field = document.querySelector(link.getAttribute("href"));
+        const step = field ? field.closest("[data-step]") : null;
+        if (!step) return;
+        event.preventDefault();
+        show(steps.indexOf(step), false);
+        window.setTimeout(function () { field.focus(); }, 60);
+      });
+    });
+
+    /* Enter on step 1 moves on instead of submitting; on the last step
+       every step is checked before the form is allowed to submit. Runs in
+       the capture phase so it can stop the loading-state handler. */
+    form.addEventListener("submit", function (event) {
+      const last = steps.length - 1;
+      if (current < last) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        if (stepIsValid(current)) show(current + 1, true);
+        return;
+      }
+      for (let i = 0; i <= last; i += 1) {
+        if (!stepIsValid(i)) {
+          event.preventDefault();
+          event.stopImmediatePropagation();
+          return;
+        }
+      }
+    }, true);
+
+    const start = Math.min(steps.length, Math.max(1, Number(form.dataset.startStep) || 1)) - 1;
+    current = start;
+    show(start, false);
+  });
+
+  /* ------------------------------------------------------------------ */
   /* Submit loading state                                                */
   /* ------------------------------------------------------------------ */
   document.querySelectorAll("form[data-loading-form]").forEach(function (form) {
