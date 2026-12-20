@@ -1,277 +1,307 @@
-<!doctype html>
-<html lang="en" data-theme="light">
-<head>
-  {% from "_auth.html" import auth_head, auth_art, theme_swap with context %}
-  {{ auth_head('Register organization · DRAIE', 'Register your organization on DRAIE') }}
-</head>
-<body class="auth-body">
-  {% from "_icons.html" import icon %}
+{% extends "_auth_layout.html" %}
+{% from "_icons.html" import icon %}
 
-  {# Point the server's single error message at the field it is about, so the
-     field can be highlighted and described. Presentation only: the message
-     itself always comes from the server. #}
-  {% set err = (error or '')|lower %}
-  {% set err_field = '' %}
-  {% if err %}
-    {% if 'do not match' in err %}{% set err_field = 'confirm_password' %}
-    {% elif 'password' in err %}{% set err_field = 'password' %}
-    {% elif 'username' in err %}{% set err_field = 'username' %}
-    {% elif 'manager name' in err %}{% set err_field = 'manager_name' %}
-    {% elif 'code' in err %}{% set err_field = 'code' %}
-    {% elif 'plan' in err %}{% set err_field = 'plan' %}
-    {% elif 'organization' in err %}{% set err_field = 'name' %}
-    {% endif %}
+{# Point the server's single error message at the field it is about, so the
+   field can be highlighted and described. Presentation only: the message
+   itself always comes from the server. #}
+{% set err = (error or '')|lower %}
+{% set err_field = '' %}
+{% if err %}
+  {% if 'do not match' in err %}{% set err_field = 'confirm_password' %}
+  {% elif 'password' in err %}{% set err_field = 'password' %}
+  {% elif 'username' in err %}{% set err_field = 'username' %}
+  {% elif 'manager name' in err %}{% set err_field = 'manager_name' %}
+  {% elif 'code' in err %}{% set err_field = 'code' %}
+  {% elif 'plan' in err %}{% set err_field = 'plan' %}
+  {% elif 'organization' in err %}{% set err_field = 'name' %}
   {% endif %}
-  {% set focus_field = err_field or 'name' %}
+{% endif %}
+{% set focus_field = err_field or 'name' %}
+{% set start_step = 2 if err_field in ('manager_name', 'username', 'password', 'confirm_password') else 1 %}
 
-  {% macro field_error(key) -%}
-    {%- if err_field == key -%}
-      <small class="field-error" id="register-{{ key }}-error">{{ icon('alert', 12) }} {{ error }}</small>
-    {%- endif -%}
-  {%- endmacro %}
+{% macro field_error(key) -%}
+  {%- if err_field == key -%}
+    <small class="field-error" id="register-{{ key }}-error">{{ icon('alert', 12) }} {{ error }}</small>
+  {%- endif -%}
+{%- endmacro %}
 
-  <a class="skip-link" href="#register-form">Skip to registration form</a>
-  <div class="auth-aurora" aria-hidden="true"><span></span><span></span><span></span></div>
+{% block head_title %}Register organization · DRAIE{% endblock %}
+{% block head_description %}Register your organization on DRAIE{% endblock %}
+{% block preload %}<link rel="preload" as="image" href="{{ url_for('static', path='img/auth/team-command.svg') }}">{% endblock %}
+{% block body_class %}auth-register{% endblock %}
+{% block skip_target %}register-form{% endblock %}
 
-  <a class="auth-back" href="/login">{{ icon('arrow-left', 14) }} <span>Back to sign in</span></a>
-  <button class="icon-btn auth-theme" type="button" data-theme-toggle
-          aria-label="Switch colour theme" aria-pressed="false">
-    {{ theme_swap(18) }}
-  </button>
+{% block visual_eyebrow %}{{ icon('building', 12) }} New workspace{% endblock %}
+{% block visual_title %}Give your relief team<br><span class="grad">a command centre.</span>{% endblock %}
+{% block visual_tagline %}
+  Register your organization and get a private, isolated workspace with
+  inventory, regions, allocations and your first manager account.
+{% endblock %}
 
-  <main class="auth-shell auth-shell-wide" id="main-content">
-    <section class="auth-hero" aria-labelledby="auth-hero-title">
-      <a class="brand" href="/login" aria-label="DRAIE home">
-        <span class="brand-mark">D</span>
-        <span>
-          <strong>DRAIE</strong>
-          <small>Disaster Resource Allocator</small>
-        </span>
-      </a>
+{% block visual_image %}
+  <img class="auth-figure-img" src="{{ url_for('static', path='img/auth/team-command.svg') }}"
+       width="560" height="440"
+       alt="Illustration of a relief team working around a live dashboard">
+{% endblock %}
 
-      <div class="auth-hero-copy">
-        <span class="auth-pill">{{ icon('building', 12) }} New workspace</span>
-        <h1 id="auth-hero-title">Give your relief<br>team a command centre.</h1>
-        <p class="auth-tagline">
-          Register your organization and get a private, isolated workspace with
-          inventory, regions, allocations and your first manager account.
-        </p>
-      </div>
+{% block visual_cards %}
+  <div class="float-card fc-pos-1">
+    <span class="fc-icon ok">{{ icon('check-circle', 16) }}</span>
+    <span class="fc-body">
+      <strong>Workspace ready</strong>
+      <small>Inventory · regions · dispatch</small>
+    </span>
+  </div>
+  <div class="float-card fc-pos-2">
+    <span class="fc-icon">{{ icon('shield', 16) }}</span>
+    <span class="fc-body">
+      <strong>Isolated tenant</strong>
+      <small>Your data never mixes</small>
+    </span>
+    <span class="fc-tag">Private</span>
+  </div>
+  <div class="float-card fc-pos-3">
+    <span class="fc-icon warn">{{ icon('user', 16) }}</span>
+    <span class="fc-body">
+      <strong>Manager account</strong>
+      <small>Sign in straight away</small>
+    </span>
+  </div>
+{% endblock %}
 
-      {{ auth_art() }}
+{% block highlights %}
+  <li>
+    <span class="hl-icon">{{ icon('shield', 15) }}</span>
+    <span><strong>Your data stays yours</strong><span>Every tenant is fully isolated.</span></span>
+  </li>
+  <li>
+    <span class="hl-icon">{{ icon('network', 15) }}</span>
+    <span><strong>Part of a network</strong><span>Admins see need across all teams.</span></span>
+  </li>
+  <li>
+    <span class="hl-icon">{{ icon('sparkles', 15) }}</span>
+    <span><strong>Ready in minutes</strong><span>No setup cost or install.</span></span>
+  </li>
+{% endblock %}
 
-      <ul class="auth-features">
-        <li class="auth-feature">
-          <span class="auth-feature-icon">{{ icon('shield', 16) }}</span>
-          <span>
-            <strong>Your data stays yours</strong>
-            <span>Every tenant is fully isolated from the others.</span>
-          </span>
-        </li>
-        <li class="auth-feature">
-          <span class="auth-feature-icon">{{ icon('network', 16) }}</span>
-          <span>
-            <strong>Part of a bigger network</strong>
-            <span>Admins can aggregate need across all organizations.</span>
-          </span>
-        </li>
-        <li class="auth-feature">
-          <span class="auth-feature-icon">{{ icon('sparkles', 16) }}</span>
-          <span>
-            <strong>Ready in minutes</strong>
-            <span>No setup cost. Sign in as Manager straight away.</span>
-          </span>
-        </li>
-      </ul>
+{% block top_link %}
+  <a class="auth-top-link is-back" href="/login">{{ icon('arrow-left', 13) }} <span>Back to sign in</span></a>
+{% endblock %}
 
-      <div class="auth-hero-footer">
-        <span class="auth-pill">{{ icon('building', 11) }} Multi-tenant</span>
-        <span class="auth-pill">{{ icon('lock', 11) }} Secure by design</span>
-        <span class="auth-pill">{{ icon('activity', 11) }} Real-time</span>
-      </div>
-    </section>
+{% block form %}
+  <div class="auth-panel-head">
+    <span class="auth-card-eyebrow">{{ icon('building', 12) }} Create a workspace</span>
+    <h2>Register your organization</h2>
+    <p>
+      The first account is the organization's <strong>Manager</strong>.
+      You can sign in as soon as registration finishes.
+    </p>
+  </div>
 
-    <section class="auth-card" aria-labelledby="auth-title">
-      <div class="auth-card-head">
-        <span class="auth-card-eyebrow">{{ icon('building', 12) }} Create a workspace</span>
-        <h2 id="auth-title">Register your organization</h2>
-        <p>
-          The first account is the organization's <strong>Manager</strong>.
-          You can sign in as soon as registration finishes.
-        </p>
-      </div>
+  <ol class="stepper" data-stepper hidden>
+    <li class="stepper-item" data-step-indicator="1">
+      <span class="stepper-dot"><span class="stepper-num">1</span>{{ icon('check', 13, 'stepper-check') }}</span>
+      <span class="stepper-text"><strong>Organization</strong><small>Workspace details</small></span>
+    </li>
+    <li class="stepper-line" aria-hidden="true"><i></i></li>
+    <li class="stepper-item" data-step-indicator="2">
+      <span class="stepper-dot"><span class="stepper-num">2</span>{{ icon('check', 13, 'stepper-check') }}</span>
+      <span class="stepper-text"><strong>Manager account</strong><small>Your sign-in</small></span>
+    </li>
+  </ol>
 
-      {% if error %}
-        <div class="auth-alert auth-alert-error" id="register-error" role="alert">
-          {{ icon('alert', 16) }}
-          <span class="flash-text">
-            {{ error }}
-            {% if err_field %}<a class="auth-alert-link" href="#register-{{ err_field }}">Go to field</a>{% endif %}
-          </span>
+  {% if error %}
+    <div class="auth-alert auth-alert-error" id="register-error" role="alert">
+      {{ icon('alert', 16) }}
+      <span class="flash-text">
+        {{ error }}
+        {% if err_field %}<a class="auth-alert-link" href="#register-{{ err_field }}" data-step-jump>Go to field</a>{% endif %}
+      </span>
+    </div>
+  {% endif %}
+
+  <form method="post" action="/register" class="auth-form" id="register-form"
+        data-loading-form data-steps data-start-step="{{ start_step }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+    <fieldset class="auth-fieldset auth-step" data-step="1">
+      <legend class="signup-heading">{{ icon('building', 13) }} Organization</legend>
+      <div class="signup-grid">
+        <div class="form-field span-2">
+          <label class="field-label" for="register-name">
+            Organization name <span class="required" aria-hidden="true">*</span>
+          </label>
+          <input id="register-name" name="name" type="text" value="{{ values.get('name', '') }}"
+                 required maxlength="80" autocomplete="organization"
+                 placeholder="e.g. Hope Relief Trust"
+                 {% if focus_field == 'name' %}autofocus{% endif %}
+                 {% if err_field == 'name' %}aria-invalid="true" aria-describedby="register-name-error"{% endif %}>
+          {{ field_error('name') }}
         </div>
-      {% endif %}
 
-      <form method="post" action="/register" class="auth-form" id="register-form" data-loading-form>
-        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <div class="form-field">
+          <label class="field-label" for="register-code">
+            Organization code <span class="required" aria-hidden="true">*</span>
+          </label>
+          <input id="register-code" name="code" type="text" value="{{ values.get('code', '') }}"
+                 class="input-upper" required maxlength="12" autocomplete="off"
+                 autocapitalize="characters" spellcheck="false"
+                 placeholder="e.g. HOPE-01" pattern="[A-Za-z0-9-]{2,12}"
+                 aria-describedby="register-code-help{% if err_field == 'code' %} register-code-error{% endif %}"
+                 {% if focus_field == 'code' %}autofocus{% endif %}
+                 {% if err_field == 'code' %}aria-invalid="true"{% endif %}>
+          <small class="help" id="register-code-help">2–12 letters, digits or hyphens. Saved in capitals.</small>
+          {{ field_error('code') }}
+        </div>
 
-        <fieldset class="auth-fieldset">
-          <legend class="signup-heading">{{ icon('building', 13) }} Organization</legend>
-          <div class="signup-grid">
-            <div class="form-field">
-              <label class="field-label" for="register-name">
-                Organization name <span class="required" aria-hidden="true">*</span>
-              </label>
-              <input id="register-name" name="name" type="text" value="{{ values.get('name', '') }}"
-                     required maxlength="80" autocomplete="organization"
-                     placeholder="e.g. Hope Relief Trust"
-                     {% if focus_field == 'name' %}autofocus{% endif %}
-                     {% if err_field == 'name' %}aria-invalid="true" aria-describedby="register-name-error"{% endif %}>
-              {{ field_error('name') }}
-            </div>
+        <div class="form-field">
+          <label class="field-label" for="register-contact">
+            Contact email or phone <span class="optional">Optional</span>
+          </label>
+          <input id="register-contact" name="contact" type="text" value="{{ values.get('contact', '') }}"
+                 maxlength="120" autocomplete="email" placeholder="relief@example.org"
+                 aria-describedby="register-contact-help">
+          <small class="help" id="register-contact-help">Shown to network admins.</small>
+        </div>
 
-            <div class="form-field">
-              <label class="field-label" for="register-code">
-                Organization code <span class="required" aria-hidden="true">*</span>
-              </label>
-              <input id="register-code" name="code" type="text" value="{{ values.get('code', '') }}"
-                     class="input-upper" required maxlength="12" autocomplete="off"
-                     autocapitalize="characters" spellcheck="false"
-                     placeholder="e.g. HOPE-01" pattern="[A-Za-z0-9-]{2,12}"
-                     aria-describedby="register-code-help{% if err_field == 'code' %} register-code-error{% endif %}"
-                     {% if focus_field == 'code' %}autofocus{% endif %}
-                     {% if err_field == 'code' %}aria-invalid="true"{% endif %}>
-              <small class="help" id="register-code-help">
-                2–12 letters, digits or hyphens, e.g. <code>RELIEF-01</code>. Saved in capitals; must be unique.
-              </small>
-              {{ field_error('code') }}
-            </div>
-
-            <div class="form-field">
-              <label class="field-label" for="register-contact">
-                Contact email or phone <span class="optional">Optional</span>
-              </label>
-              <input id="register-contact" name="contact" type="text" value="{{ values.get('contact', '') }}"
-                     maxlength="120" autocomplete="email" placeholder="relief@example.org">
-            </div>
-
-            <div class="form-field">
-              <label class="field-label" for="register-plan">Plan</label>
-              <select id="register-plan" name="plan"
-                      {% if focus_field == 'plan' %}autofocus{% endif %}
-                      {% if err_field == 'plan' %}aria-invalid="true" aria-describedby="register-plan-error"{% endif %}>
-                {% for plan in plans %}
-                  <option value="{{ plan }}" {{ 'selected' if values.get('plan', 'Standard') == plan else '' }}>
-                    {{ plan }}
-                  </option>
-                {% endfor %}
-              </select>
-              {{ field_error('plan') }}
-            </div>
-          </div>
-        </fieldset>
-
-        <fieldset class="auth-fieldset">
-          <legend class="signup-heading">{{ icon('user', 13) }} Manager account</legend>
-          <div class="signup-grid">
-            <div class="form-field">
-              <label class="field-label" for="register-manager_name">
-                Full name <span class="required" aria-hidden="true">*</span>
-              </label>
-              <input id="register-manager_name" name="manager_name" type="text"
-                     value="{{ values.get('manager_name', '') }}"
-                     required maxlength="80" autocomplete="name" placeholder="e.g. Amna Malik"
-                     {% if focus_field == 'manager_name' %}autofocus{% endif %}
-                     {% if err_field == 'manager_name' %}aria-invalid="true" aria-describedby="register-manager_name-error"{% endif %}>
-              {{ field_error('manager_name') }}
-            </div>
-
-            <div class="form-field">
-              <label class="field-label" for="register-username">
-                Username <span class="required" aria-hidden="true">*</span>
-              </label>
-              <input id="register-username" name="username" type="text"
-                     value="{{ values.get('username', '') }}"
-                     required maxlength="32" autocomplete="username"
-                     autocapitalize="none" spellcheck="false" placeholder="e.g. amna"
-                     pattern="[A-Za-z0-9._-]{3,32}"
-                     aria-describedby="register-username-help{% if err_field == 'username' %} register-username-error{% endif %}"
-                     {% if focus_field == 'username' %}autofocus{% endif %}
-                     {% if err_field == 'username' %}aria-invalid="true"{% endif %}>
-              <small class="help" id="register-username-help">
-                3–32 letters, digits, dots, underscores or hyphens. Availability is checked when you submit.
-              </small>
-              {{ field_error('username') }}
-            </div>
-
-            <div class="form-field">
-              <label class="field-label" for="register-password">
-                Password <span class="required" aria-hidden="true">*</span>
-              </label>
-              <div class="input-wrap has-toggle">
-                <input id="register-password" name="password" type="password"
-                       autocomplete="new-password" required minlength="8"
-                       placeholder="At least 8 characters" data-strength-input
-                       aria-describedby="register-password-strength{% if err_field == 'password' %} register-password-error{% endif %}"
-                       {% if focus_field == 'password' %}autofocus{% endif %}
-                       {% if err_field == 'password' %}aria-invalid="true"{% endif %}>
-                <button class="password-toggle" type="button" data-toggle-password
-                        aria-controls="register-password" aria-pressed="false" aria-label="Show password">
-                  <span class="eye-swap" aria-hidden="true">
-                    <span data-eye="open">{{ icon('eye', 16) }}</span>
-                    <span data-eye="closed">{{ icon('eye-off', 16) }}</span>
-                  </span>
-                </button>
-              </div>
-              <div class="strength" data-strength-meter data-strength-bar data-level="0">
-                <span class="strength-segments" aria-hidden="true"><i></i><i></i><i></i></span>
-                <span class="strength-label" id="register-password-strength" data-strength-label>
-                  Use 8+ characters. Strength is a guide only.
+        <fieldset class="form-field span-2 plan-field"
+                  {% if err_field == 'plan' %}aria-describedby="register-plan-error"{% endif %}>
+          <legend class="field-label">Plan</legend>
+          <div class="plan-options">
+            {% set plan_icons = {'Basic': 'package', 'Standard': 'layers', 'Enterprise': 'building'} %}
+            {% for plan in plans %}
+              <label class="plan-option">
+                <input type="radio" name="plan" value="{{ plan }}"
+                       {{ 'checked' if values.get('plan', 'Standard') == plan else '' }}
+                       {% if focus_field == 'plan' and loop.first %}autofocus{% endif %}>
+                <span class="plan-card">
+                  <span class="plan-icon">{{ icon(plan_icons.get(plan, 'layers'), 16) }}</span>
+                  <span class="plan-name">{{ plan }}</span>
+                  <span class="plan-check" aria-hidden="true">{{ icon('check', 12) }}</span>
                 </span>
-              </div>
-              {{ field_error('password') }}
-            </div>
-
-            <div class="form-field">
-              <label class="field-label" for="register-confirm_password">
-                Confirm password <span class="required" aria-hidden="true">*</span>
               </label>
-              <div class="input-wrap has-toggle">
-                <input id="register-confirm_password" name="confirm_password" type="password"
-                       autocomplete="new-password" required minlength="8"
-                       placeholder="Repeat the password" data-confirm-for="#register-password"
-                       aria-describedby="register-confirm-help{% if err_field == 'confirm_password' %} register-confirm_password-error{% endif %}"
-                       {% if focus_field == 'confirm_password' %}autofocus{% endif %}
-                       {% if err_field == 'confirm_password' %}aria-invalid="true"{% endif %}>
-                <button class="password-toggle" type="button" data-toggle-password
-                        aria-controls="register-confirm_password" aria-pressed="false" aria-label="Show password">
-                  <span class="eye-swap" aria-hidden="true">
-                    <span data-eye="open">{{ icon('eye', 16) }}</span>
-                    <span data-eye="closed">{{ icon('eye-off', 16) }}</span>
-                  </span>
-                </button>
-              </div>
-              <small class="help match-hint" id="register-confirm-help" data-match-hint>
-                Both passwords must match exactly.
-              </small>
-              {{ field_error('confirm_password') }}
-            </div>
+            {% endfor %}
           </div>
+          {{ field_error('plan') }}
         </fieldset>
+      </div>
 
-        <button class="btn btn-primary btn-block btn-lg" type="submit"
+      <div class="step-actions" data-step-only hidden>
+        <button class="btn btn-primary btn-block btn-lg btn-glow" type="button" data-step-next>
+          <span class="btn-label">Continue to manager account {{ icon('arrow-right', 15) }}</span>
+        </button>
+      </div>
+    </fieldset>
+
+    <fieldset class="auth-fieldset auth-step" data-step="2">
+      <legend class="signup-heading">{{ icon('user', 13) }} Manager account</legend>
+
+      <div class="step-summary" data-step-summary data-step-only hidden>
+        <span class="step-summary-icon">{{ icon('building', 15) }}</span>
+        <span class="step-summary-text" data-step-summary-text></span>
+        <button class="step-summary-edit" type="button" data-step-prev>Edit</button>
+      </div>
+
+      <div class="signup-grid">
+        <div class="form-field">
+          <label class="field-label" for="register-manager_name">
+            Full name <span class="required" aria-hidden="true">*</span>
+          </label>
+          <input id="register-manager_name" name="manager_name" type="text"
+                 value="{{ values.get('manager_name', '') }}"
+                 required maxlength="80" autocomplete="name" placeholder="e.g. Amna Malik"
+                 {% if focus_field == 'manager_name' %}autofocus{% endif %}
+                 {% if err_field == 'manager_name' %}aria-invalid="true" aria-describedby="register-manager_name-error"{% endif %}>
+          {{ field_error('manager_name') }}
+        </div>
+
+        <div class="form-field">
+          <label class="field-label" for="register-username">
+            Username <span class="required" aria-hidden="true">*</span>
+          </label>
+          <input id="register-username" name="username" type="text"
+                 value="{{ values.get('username', '') }}"
+                 required maxlength="32" autocomplete="username"
+                 autocapitalize="none" spellcheck="false" placeholder="e.g. amna"
+                 pattern="[A-Za-z0-9._-]{3,32}"
+                 aria-describedby="register-username-help{% if err_field == 'username' %} register-username-error{% endif %}"
+                 {% if focus_field == 'username' %}autofocus{% endif %}
+                 {% if err_field == 'username' %}aria-invalid="true"{% endif %}>
+          <small class="help" id="register-username-help">3–32 letters, digits, dots, underscores or hyphens.</small>
+          {{ field_error('username') }}
+        </div>
+
+        <div class="form-field">
+          <div class="field-label-row">
+            <label class="field-label" for="register-password">
+              Password <span class="required" aria-hidden="true">*</span>
+            </label>
+            <span class="caps-hint" data-caps-hint hidden>{{ icon('alert', 11) }} Caps Lock</span>
+          </div>
+          <div class="input-wrap has-toggle">
+            <input id="register-password" name="password" type="password"
+                   autocomplete="new-password" required minlength="8"
+                   placeholder="At least 8 characters" data-strength-input data-caps-watch
+                   aria-describedby="register-password-strength{% if err_field == 'password' %} register-password-error{% endif %}"
+                   {% if focus_field == 'password' %}autofocus{% endif %}
+                   {% if err_field == 'password' %}aria-invalid="true"{% endif %}>
+            <button class="password-toggle" type="button" data-toggle-password
+                    aria-controls="register-password" aria-pressed="false" aria-label="Show password">
+              <span class="eye-swap" aria-hidden="true">
+                <span data-eye="open">{{ icon('eye', 16) }}</span>
+                <span data-eye="closed">{{ icon('eye-off', 16) }}</span>
+              </span>
+            </button>
+          </div>
+          <div class="strength" data-strength-meter data-strength-bar data-level="0">
+            <span class="strength-segments" aria-hidden="true"><i></i><i></i><i></i></span>
+            <span class="strength-label" id="register-password-strength" data-strength-label>
+              Use 8+ characters. Strength is a guide only.
+            </span>
+          </div>
+          {{ field_error('password') }}
+        </div>
+
+        <div class="form-field">
+          <label class="field-label" for="register-confirm_password">
+            Confirm password <span class="required" aria-hidden="true">*</span>
+          </label>
+          <div class="input-wrap has-toggle">
+            <input id="register-confirm_password" name="confirm_password" type="password"
+                   autocomplete="new-password" required minlength="8"
+                   placeholder="Repeat the password" data-confirm-for="#register-password"
+                   aria-describedby="register-confirm-help{% if err_field == 'confirm_password' %} register-confirm_password-error{% endif %}"
+                   {% if focus_field == 'confirm_password' %}autofocus{% endif %}
+                   {% if err_field == 'confirm_password' %}aria-invalid="true"{% endif %}>
+            <button class="password-toggle" type="button" data-toggle-password
+                    aria-controls="register-confirm_password" aria-pressed="false" aria-label="Show password">
+              <span class="eye-swap" aria-hidden="true">
+                <span data-eye="open">{{ icon('eye', 16) }}</span>
+                <span data-eye="closed">{{ icon('eye-off', 16) }}</span>
+              </span>
+            </button>
+          </div>
+          <small class="help match-hint" id="register-confirm-help" data-match-hint>
+            Both passwords must match exactly.
+          </small>
+          {{ field_error('confirm_password') }}
+        </div>
+      </div>
+
+      <div class="step-actions step-actions-split">
+        <button class="btn btn-ghost btn-lg" type="button" data-step-prev data-step-only hidden>
+          {{ icon('arrow-left', 15) }} Back
+        </button>
+        <button class="btn btn-primary btn-block btn-lg btn-glow" type="submit"
                 data-loading-text="Creating workspace…">
           <span class="btn-spinner" aria-hidden="true"></span>
           <span class="btn-label">{{ icon('check', 15) }} Create organization &amp; manager</span>
         </button>
-      </form>
+      </div>
+    </fieldset>
+  </form>
 
-      <p class="auth-switch">
-        Already registered? <a href="/login">Sign in</a>
-      </p>
-    </section>
-  </main>
-
-  <p class="sr-only" aria-live="polite" data-announcer></p>
-  <script src="{{ url_for('static', path='app.js') }}" defer></script>
-</body>
-</html>
+  <p class="auth-switch">
+    Already registered? <a href="/login">Sign in</a>
+  </p>
+{% endblock %}
