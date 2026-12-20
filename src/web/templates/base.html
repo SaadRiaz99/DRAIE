@@ -5,8 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="DRAIE — Disaster Resource Allocator & Inventory Engine">
   <meta name="theme-color" content="#0a1120">
+  {% from "_assets.html" import asset with context %}
   <title>{% block title %}{{ page_title }} · DRAIE{% endblock %}</title>
-  <link rel="stylesheet" href="{{ url_for('static', path='app.css') }}?v={{ settings.version }}-ui3">
+  <link rel="stylesheet" href="{{ asset('app.css') }}">
   <link rel="icon" href="{{ url_for('static', path='favicon.svg') }}" type="image/svg+xml">
   {% include "_theme_boot.html" %}
 </head>
@@ -180,6 +181,6 @@
     </main>
   </div>
 
-  <script src="{{ url_for('static', path='app.js') }}?v={{ settings.version }}-ui3" defer></script>
+  <script src="{{ asset('app.js') }}" defer></script>
 </body>
 </html>
