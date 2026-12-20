@@ -2769,3 +2769,102 @@ input.is-filled { border-color: var(--accent); }
 .step-actions[hidden], .step-actions [hidden] { display: none; }
 .step-actions-split .btn-ghost { flex: none; }
 .step-actions-split .btn-primary { flex: 1; width: auto; }
+
+/* Registration stepper */
+.stepper {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.stepper[hidden] { display: none; }
+.stepper-item { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.stepper-dot {
+  position: relative;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  flex: none;
+  display: grid;
+  place-items: center;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--muted);
+  background: var(--surface-2);
+  border: 1.5px solid var(--border-strong);
+  transition: background var(--motion-base) ease, border-color var(--motion-base) ease, color var(--motion-base) ease;
+}
+.stepper-dot > * { grid-area: 1 / 1; transition: opacity var(--motion-fast) ease, transform var(--motion-base) var(--ease-emphasized); }
+.stepper-dot .stepper-check { opacity: 0; transform: scale(.3) rotate(-30deg); }
+.stepper-text strong { display: block; font-size: 12.5px; line-height: 1.2; color: var(--muted); transition: color var(--motion-base) ease; }
+.stepper-text small { display: block; font-size: 11px; color: var(--muted); }
+.stepper-item.is-current .stepper-dot {
+  color: #fff;
+  background: var(--accent);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 5px var(--accent-soft);
+}
+.stepper-item.is-current .stepper-text strong,
+.stepper-item.is-done .stepper-text strong { color: var(--text); }
+.stepper-item.is-done .stepper-dot { color: #fff; background: var(--ok); border-color: var(--ok); }
+.stepper-item.is-done .stepper-num { opacity: 0; transform: scale(.3); }
+.stepper-item.is-done .stepper-check { opacity: 1; transform: none; }
+.stepper-line {
+  flex: 1;
+  min-width: 24px;
+  height: 3px;
+  border-radius: 999px;
+  background: var(--surface-3);
+  overflow: hidden;
+}
+.stepper-line i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--ok), var(--accent));
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform var(--motion-slow) var(--ease-standard);
+}
+.stepper[data-current="2"] .stepper-line i { transform: scaleX(1); }
+
+.auth-step[hidden] { display: none; }
+.step-summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--surface-2);
+  border: 1px dashed var(--border-strong);
+  font-size: 12.5px;
+}
+.step-summary[hidden] { display: none; }
+.step-summary-icon { display: inline-grid; color: var(--accent); }
+.step-summary-text { flex: 1; min-width: 0; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.step-summary-edit {
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 2px 6px;
+  border-radius: 6px;
+}
+.step-summary-edit:hover { background: var(--accent-soft); }
+
+@keyframes step-in-forward { from { opacity: 0; transform: translateX(28px); } to { opacity: 1; transform: none; } }
+@keyframes step-in-back { from { opacity: 0; transform: translateX(-28px); } to { opacity: 1; transform: none; } }
+@keyframes dot-pop { 0% { transform: scale(.8); } 60% { transform: scale(1.12); } 100% { transform: scale(1); } }
+@media (prefers-reduced-motion: no-preference) {
+  .auth-step.step-in-forward { animation: step-in-forward var(--motion-slow) var(--ease-standard) backwards; }
+  .auth-step.step-in-back { animation: step-in-back var(--motion-slow) var(--ease-standard) backwards; }
+  .stepper-item.is-current .stepper-dot { animation: dot-pop var(--motion-slow) var(--ease-emphasized); }
+  .auth-step .form-field { animation: fade-rise var(--motion-base) var(--ease-standard) backwards; }
+  .auth-step .form-field:nth-child(2) { animation-delay: 40ms; }
+  .auth-step .form-field:nth-child(3) { animation-delay: 80ms; }
+  .auth-step .form-field:nth-child(4) { animation-delay: 120ms; }
+}
