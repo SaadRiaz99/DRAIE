@@ -16,7 +16,7 @@
     </a>
   </div>
 
-  <form class="form-card" method="post"
+  <form class="form-card" method="post" data-loading-form
         action="{{ ('/' ~ entity.section ~ '/' ~ record_id ~ '/edit') if mode == 'edit' else ('/' ~ entity.section ~ '/new') }}">
     <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
 
@@ -43,7 +43,7 @@
             <span class="field-label">
               {{ field.label }}
               {% if field.required %}<span class="required" title="Required">*</span>{% endif %}
-              {% if not field.required %}<span class="muted" style="font-weight:500;font-size:11px">Optional</span>{% endif %}
+              {% if not field.required %}<span class="optional">Optional</span>{% endif %}
             </span>
 
             {% if field.kind == 'select' %}
@@ -67,9 +67,11 @@
                        placeholder="{{ 'At least 8 characters' if mode == 'create' else 'Leave blank to keep current' }}"
                        {{ 'required' if field.required else '' }}>
                 <button class="password-toggle" type="button" data-toggle-password
-                        aria-label="Show password">
-                  <span data-eye="open">{{ icon('eye', 16) }}</span>
-                  <span data-eye="closed" hidden>{{ icon('eye-off', 16) }}</span>
+                        aria-controls="field-{{ field.key }}" aria-pressed="false" aria-label="Show password">
+                  <span class="eye-swap" aria-hidden="true">
+                    <span data-eye="open">{{ icon('eye', 16) }}</span>
+                    <span data-eye="closed">{{ icon('eye-off', 16) }}</span>
+                  </span>
                 </button>
               </div>
             {% elif field.kind == 'number' %}
@@ -88,14 +90,14 @@
                      {{ 'required' if field.required else '' }}>
             {% endif %}
 
-            {% if field.help_text %}<small class="help">{{ field.help_text }}</small>{% endif %}
+            {% if field.help_text %}<small class="help" id="help-{{ field.key }}">{{ field.help_text }}</small>{% endif %}
           </label>
         {% endfor %}
       </div>
 
       <div class="form-actions">
         <a class="btn btn-ghost" href="/{{ entity.section }}">Cancel</a>
-        <button class="btn btn-primary" type="submit">
+        <button class="btn btn-primary" type="submit" data-loading-text="Saving…">
           {{ icon('check', 15) }}
           {{ 'Save changes' if mode == 'edit' else 'Create ' ~ entity.entity }}
         </button>
