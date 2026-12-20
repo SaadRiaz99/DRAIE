@@ -16,9 +16,9 @@
 {% set max_units = max_units or 1 %}
 
 {% block content %}
-  <div class="live-bar">
+  <div class="live-bar" id="live-bar">
     <span class="live-dot" id="live-dot" aria-hidden="true"></span>
-    <strong id="live-state">Live</strong>
+    <strong id="live-state" aria-live="polite">Live</strong>
     <span class="muted">Streaming every organization's inventory and demand.</span>
     <button class="live-refresh" type="button" id="live-refresh" data-live-refresh>
       {{ icon('refresh', 13) }} Refresh
@@ -31,7 +31,7 @@
       <article class="stat-card stat-{{ card.tone }}" style="--delay: {{ loop.index0 * 45 }}ms">
         <span class="stat-icon">{{ icon(card_icons.get(card.key, 'layers'), 20) }}</span>
         <div>
-          <span class="stat-value" id="stat-{{ card.key }}">{{ overview.totals.get(card.key, 0) }}</span>
+          <span class="stat-value" id="stat-{{ card.key }}" data-count="{{ overview.totals.get(card.key, 0) }}">{{ overview.totals.get(card.key, 0) }}</span>
           <span class="stat-label">{{ card.label }}</span>
         </div>
       </article>
@@ -226,7 +226,7 @@
               <td>{{ item.category }}</td>
               <td>{{ item.region or '—' }}</td>
               <td>
-                <div style="display:flex;align-items:center;gap:10px;min-width:150px">
+                <div class="meter-cell">
                   <span class="meter {{ 'meter-out' if item.status == 'Out of Stock' else 'meter-low' }}">
                     <span style="width: {{ '%.0f'|format(ratio) }}%"></span>
                   </span>
@@ -274,8 +274,8 @@
                 <td><strong>{{ category.category }}</strong></td>
                 <td class="right">{{ category.items }}</td>
                 <td>
-                  <div style="display:flex;align-items:center;gap:10px;min-width:170px">
-                    <span class="bar" style="max-width:180px">
+                  <div class="meter-cell meter-cell-wide">
+                    <span class="bar bar-capped">
                       <span style="width: {{ '%.0f'|format(category.units / max_units * 100) }}%"></span>
                     </span>
                     <strong class="mono">{{ category.units }}</strong>
@@ -306,6 +306,7 @@
       const stateLabel = document.getElementById("live-state");
       const updatedLabel = document.getElementById("live-updated");
       const refreshButton = document.getElementById("live-refresh");
+      const liveBar = document.getElementById("live-bar");
       let pollTimer = null;
 
       function num(value) {
@@ -339,7 +340,41 @@
 
       function setState(mode, text) {
         dot.className = "live-dot" + (mode === "live" ? "" : " is-" + mode);
-        stateLabel.textContent = text;
+        if (stateLabel.textContent !== text) stateLabel.textContent = text;
+        if (liveBar) liveBar.classList.toggle("is-reconnecting", mode !== "live");
+      }
+
+      /* Compare rendered rows by their visible text (ignoring spacing and
+         thousands separators) so an unchanged snapshot never touches the DOM
+         and never replays an animation. Changed rows get a brief highlight. */
+      function signature(node) {
+        return (node.textContent || "").replace(/[\s,]+/g, "");
+      }
+
+      function swapBody(body, html) {
+        const scratch = document.createElement("tbody");
+        scratch.innerHTML = html;
+        if (signature(scratch) === signature(body)) return;
+        const before = Array.prototype.map.call(body.rows, signature);
+        const wasSettled = body.dataset.settled === "true";
+        body.dataset.settled = "true";
+        body.innerHTML = html;
+        Array.prototype.forEach.call(body.rows, function (row, index) {
+          if (wasSettled && before[index] !== signature(row)) {
+            row.classList.add("is-updated");
+          }
+        });
+      }
+
+      function setNumber(cell, value) {
+        const text = num(value);
+        const current = cell.dataset.value != null ? num(cell.dataset.value) : cell.textContent;
+        if (current.replace(/[\s,]+/g, "") === text.replace(/[\s,]+/g, "")) return;
+        if (window.DRAIE && typeof window.DRAIE.tickNumber === "function") {
+          window.DRAIE.tickNumber(cell, Number(value) || 0, text);
+        } else {
+          cell.textContent = text;
+        }
       }
 
       function startPolling() {
@@ -365,7 +400,7 @@
         const r = Number(reorder) || 0;
         const pct = r > 0 ? Math.min(100, (q / r) * 100) : (q > 0 ? 100 : 0);
         const tone = status === "Out of Stock" ? "meter-out" : "meter-low";
-        return '<div style="display:flex;align-items:center;gap:10px;min-width:150px">' +
+        return '<div class="meter-cell">' +
           '<span class="meter ' + tone + '"><span style="width:' + pct + '%"></span></span>' +
           '<small class="muted mono">' + num(quantity) + "/" + num(reorder) + "</small></div>";
       }
@@ -373,7 +408,7 @@
       function renderRegions(regions) {
         const body = document.getElementById("region-rows");
         if (!body) return;
-        body.innerHTML = regions.map(function (region) {
+        swapBody(body, regions.map(function (region) {
           const rowClass = region.need_label === "Critical"
             ? ' class="row-out"'
             : (region.need_label === "High" ? ' class="row-low"' : "");
@@ -397,13 +432,13 @@
             '<td class="right">' + scoreCell(region.need_label, region.need_score) + "</td>" +
             "<td><small>" + esc(why) + "</small></td>" +
           "</tr>";
-        }).join("");
+        }).join(""));
       }
 
       function renderOrganizations(organizations) {
         const body = document.getElementById("org-rows");
         if (!body) return;
-        body.innerHTML = organizations.map(function (organization) {
+        swapBody(body, organizations.map(function (organization) {
           return "<tr>" +
             "<td><strong>" + esc(organization.name) + "</strong></td>" +
             '<td><span class="mono muted">' + esc(organization.code || "—") + "</span></td>" +
@@ -419,13 +454,13 @@
             "<td>" + needBadge(organization.need_label) + " · " +
               num(organization.need_score) + "</td>" +
           "</tr>";
-        }).join("");
+        }).join(""));
       }
 
       function renderWatchlist(items) {
         const body = document.getElementById("watchlist-rows");
         if (!body) return;
-        body.innerHTML = items.map(function (item) {
+        swapBody(body, items.map(function (item) {
           const rowClass = item.status === "Out of Stock"
             ? ' class="row-out"' : ' class="row-low"';
           return "<tr" + rowClass + ">" +
@@ -437,7 +472,7 @@
             "<td>" + esc(item.unit) + "</td>" +
             "<td>" + statusBadge(item.status) + "</td>" +
           "</tr>";
-        }).join("");
+        }).join(""));
       }
 
       function renderCategories(categories) {
@@ -446,25 +481,25 @@
         const max = Math.max.apply(null, [1].concat(categories.map(function (category) {
           return Number(category.units) || 0;
         })));
-        body.innerHTML = categories.map(function (category) {
+        swapBody(body, categories.map(function (category) {
           const units = Number(category.units) || 0;
           const width = Math.max(0, Math.min(100, (units / max) * 100));
           return "<tr>" +
             "<td><strong>" + esc(category.category) + "</strong></td>" +
             '<td class="right">' + num(category.items) + "</td>" +
-            '<td><div style="display:flex;align-items:center;gap:10px;min-width:170px">' +
-              '<span class="bar" style="max-width:180px"><span style="width:' + width + '%"></span></span>' +
+            '<td><div class="meter-cell meter-cell-wide">' +
+              '<span class="bar bar-capped"><span style="width:' + width + '%"></span></span>' +
               '<strong class="mono">' + num(category.units) + "</strong></div></td>" +
             '<td class="right">' + num(category.low_stock) + "</td>" +
             '<td class="right">' + num(category.out_of_stock) + "</td>" +
           "</tr>";
-        }).join("");
+        }).join(""));
       }
 
       function renderOverview(data) {
         Object.keys(data.totals || {}).forEach(function (key) {
           const cell = document.getElementById("stat-" + key);
-          if (cell) cell.textContent = num(data.totals[key]);
+          if (cell) setNumber(cell, data.totals[key]);
         });
         renderRegions(data.regions || []);
         renderOrganizations(data.organizations || []);
