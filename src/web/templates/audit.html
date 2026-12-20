@@ -7,28 +7,28 @@
 
 {% block content %}
   <section class="cards cards-4" aria-label="Audit summary">
-    <article class="stat-card stat-blue" style="--delay: 0ms">
+    <article class="stat-card stat-blue">
       <span class="stat-icon">{{ icon('clipboard', 20) }}</span>
       <div>
         <span class="stat-value" data-count="{{ entries|length }}">{{ entries|length }}</span>
         <span class="stat-label">Total events</span>
       </div>
     </article>
-    <article class="stat-card stat-green" style="--delay: 45ms">
+    <article class="stat-card stat-green">
       <span class="stat-icon">{{ icon('key', 20) }}</span>
       <div>
         <span class="stat-value" data-count="{{ logins }}">{{ logins }}</span>
         <span class="stat-label">Sign-ins</span>
       </div>
     </article>
-    <article class="stat-card stat-purple" style="--delay: 90ms">
+    <article class="stat-card stat-purple">
       <span class="stat-icon">{{ icon('edit', 20) }}</span>
       <div>
         <span class="stat-value" data-count="{{ changes }}">{{ changes }}</span>
         <span class="stat-label">Record changes</span>
       </div>
     </article>
-    <article class="stat-card stat-teal" style="--delay: 135ms">
+    <article class="stat-card stat-teal">
       <span class="stat-icon">{{ icon('shield', 20) }}</span>
       <div>
         <span class="stat-value">Admin</span>

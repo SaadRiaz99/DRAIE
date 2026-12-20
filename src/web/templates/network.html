@@ -28,7 +28,7 @@
 
   <section class="cards cards-4" aria-label="Network totals">
     {% for card in cards %}
-      <article class="stat-card stat-{{ card.tone }}" style="--delay: {{ loop.index0 * 45 }}ms">
+      <article class="stat-card stat-{{ card.tone }}">
         <span class="stat-icon">{{ icon(card_icons.get(card.key, 'layers'), 20) }}</span>
         <div>
           <span class="stat-value" id="stat-{{ card.key }}" data-count="{{ overview.totals.get(card.key, 0) }}">{{ overview.totals.get(card.key, 0) }}</span>

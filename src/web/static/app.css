@@ -1797,8 +1797,14 @@ input.is-filled { border-color: var(--accent); }
   /* Staggered reveals (capped at 10 steps) */
   .stat-card {
     animation: rise var(--motion-slow) var(--ease-standard) backwards;
-    animation-delay: min(var(--delay, 0ms), 250ms);
   }
+  /* Delay follows position in the grid: 45ms steps, capped at 250ms. */
+  .stat-card:nth-child(2) { animation-delay: 45ms; }
+  .stat-card:nth-child(3) { animation-delay: 90ms; }
+  .stat-card:nth-child(4) { animation-delay: 135ms; }
+  .stat-card:nth-child(5) { animation-delay: 180ms; }
+  .stat-card:nth-child(6) { animation-delay: 225ms; }
+  .stat-card:nth-child(n+7) { animation-delay: 250ms; }
   .stagger > *,
   .data-table tbody tr,
   .chip-row > .chip {
