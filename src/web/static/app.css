@@ -2593,3 +2593,60 @@ input.is-filled { border-color: var(--accent); }
   .fc-pos-3 { animation-delay: 750ms, 3.6s; animation-duration: 600ms, 6.5s; }
   .float-card .fc-meter i { animation: meter-fill 1.1s var(--ease-standard) 900ms backwards; }
 }
+
+/* Sign-in form details */
+.auth-panel .auth-form { gap: 16px; }
+.auth-panel .auth-form .form-field input,
+.auth-panel .auth-form .form-field select {
+  width: 100%;
+  min-height: 46px;
+  border-radius: 12px;
+  background: var(--surface-2);
+  font-size: 14px;
+}
+.auth-panel .auth-form .form-field input:hover,
+.auth-panel .auth-form .form-field select:hover { border-color: var(--accent); }
+.auth-panel .auth-form .form-field input:focus,
+.auth-panel .auth-form .form-field select:focus { background: var(--surface); }
+.auth-panel .field-label { font-size: 13px; }
+.field-label-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.caps-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--warn);
+  background: var(--warn-soft);
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+.caps-hint[hidden] { display: none; }
+.btn-glow { position: relative; min-height: 48px; font-size: 14.5px; }
+.btn-glow .btn-label .icon { transition: transform var(--motion-base) var(--ease-emphasized); }
+.btn-glow:hover .btn-label .icon { transform: translateX(4px); }
+.btn-glow::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, .28) 50%, transparent 70%);
+  transform: translateX(-120%);
+}
+.auth-or {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--muted);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: .02em;
+}
+.auth-or::before, .auth-or::after { content: ""; flex: 1; height: 1px; background: var(--border); }
+.auth-panel .auth-demo-note { margin-top: -10px; font-size: 11.5px; color: var(--muted); text-align: center; }
+.auth-panel .auth-switch { margin-top: 2px; }
+
+@keyframes sheen { to { transform: translateX(120%); } }
+@media (prefers-reduced-motion: no-preference) {
+  .btn-glow:hover::after { animation: sheen 900ms var(--ease-standard); }
+}
