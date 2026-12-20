@@ -2978,3 +2978,43 @@ input.is-filled { border-color: var(--accent); }
   .stepper { gap: 8px; }
   .stepper-text strong { font-size: 11.5px; }
 }
+
+/* Auth: form-column ambience and dark-mode polish */
+.auth-main { isolation: isolate; overflow: hidden; }
+.auth-main::before {
+  content: "";
+  position: absolute;
+  top: -220px;
+  right: -200px;
+  width: 520px;
+  height: 520px;
+  z-index: -1;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, var(--accent-soft), transparent);
+  pointer-events: none;
+}
+.auth-main::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: linear-gradient(180deg, transparent, var(--border) 20%, var(--border) 80%, transparent);
+}
+[data-theme="dark"] .auth-visual { background: linear-gradient(160deg, #060b16 0%, #17134a 52%, #071c33 100%); }
+[data-theme="dark"] .auth-main::before { background: radial-gradient(closest-side, rgba(99, 102, 241, .14), transparent); }
+[data-theme="dark"] .auth-panel .btn-primary {
+  background: linear-gradient(135deg, #6366f1, #4f46e5);
+  border-color: #4f46e5;
+  box-shadow: 0 12px 30px rgba(79, 70, 229, .35);
+}
+[data-theme="dark"] .auth-panel .auth-form .form-field input,
+[data-theme="dark"] .auth-panel .plan-card { background: rgba(255, 255, 255, .03); }
+[data-theme="dark"] .demo-card { background: rgba(255, 255, 255, .03); }
+[data-theme="dark"] .demo-card.is-selected,
+[data-theme="dark"] .plan-option input:checked + .plan-card { background: var(--accent-soft); }
+[data-theme="dark"] .stepper-item.is-current .stepper-dot { background: #6366f1; border-color: #6366f1; }
+@media (max-width: 1024px) {
+  .auth-main::after { display: none; }
+}
