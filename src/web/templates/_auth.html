@@ -1,0 +1,73 @@
+{# Shared pieces for the sign-in and registration pages.
+   Usage: {% from "_auth.html" import auth_head, auth_art, theme_swap %} #}
+{% from "_icons.html" import icon %}
+
+{% macro auth_head(title, description) -%}
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="{{ description }}">
+<meta name="theme-color" content="#0a1120">
+<title>{{ title }}</title>
+<link rel="stylesheet" href="{{ url_for('static', path='app.css') }}">
+<link rel="icon" href="{{ url_for('static', path='favicon.svg') }}" type="image/svg+xml">
+<script>
+  (function () {
+    try {
+      var saved = localStorage.getItem("draie-theme");
+      var dark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+      document.documentElement.dataset.theme = saved || (dark ? "dark" : "light");
+    } catch (error) {
+      document.documentElement.dataset.theme = "light";
+    }
+  })();
+</script>
+{%- endmacro %}
+
+{% macro theme_swap(size=18) -%}
+<span class="theme-swap" aria-hidden="true">
+  <span class="icon-moon">{{ icon('moon', size) }}</span>
+  <span class="icon-sun">{{ icon('sun', size) }}</span>
+</span>
+{%- endmacro %}
+
+{# Slow-moving, CSS-only illustration of a relief network: a hub with
+   supply nodes orbiting on three rings. Purely decorative. #}
+{% macro auth_art() -%}
+<div class="auth-art" aria-hidden="true">
+  <svg viewBox="0 0 240 240" focusable="false">
+    <defs>
+      <radialGradient id="auth-hub-glow" cx="50%" cy="50%" r="50%">
+        <stop offset="0" stop-color="#38bdf8" stop-opacity=".55"/>
+        <stop offset="1" stop-color="#38bdf8" stop-opacity="0"/>
+      </radialGradient>
+    </defs>
+    <circle cx="120" cy="120" r="64" fill="url(#auth-hub-glow)"/>
+    <circle class="art-ring" cx="120" cy="120" r="48"/>
+    <circle class="art-ring" cx="120" cy="120" r="78"/>
+    <circle class="art-ring art-ring-faint" cx="120" cy="120" r="108"/>
+
+    <g class="art-orbit art-orbit-1">
+      <line class="art-link" x1="120" y1="120" x2="120" y2="72"/>
+      <line class="art-link" x1="120" y1="120" x2="161.6" y2="144"/>
+      <circle class="art-node art-node-ok" cx="120" cy="72" r="5"/>
+      <circle class="art-node art-node-warn" cx="161.6" cy="144" r="4"/>
+      <circle class="art-node" cx="78.4" cy="144" r="3.5"/>
+    </g>
+    <g class="art-orbit art-orbit-2">
+      <line class="art-link" x1="120" y1="120" x2="198" y2="120"/>
+      <circle class="art-node" cx="198" cy="120" r="4.5"/>
+      <circle class="art-node art-node-ok" cx="81" cy="52.4" r="3.5"/>
+      <circle class="art-node art-node-alert" cx="81" cy="187.6" r="4"/>
+    </g>
+    <g class="art-orbit art-orbit-3">
+      <circle class="art-node art-node-faint" cx="120" cy="12" r="3"/>
+      <circle class="art-node art-node-faint" cx="213.5" cy="174" r="2.5"/>
+      <circle class="art-node art-node-faint" cx="26.5" cy="174" r="2.5"/>
+    </g>
+
+    <circle class="art-pulse" cx="120" cy="120" r="14"/>
+    <circle class="art-hub" cx="120" cy="120" r="14"/>
+    <path class="art-hub-mark" d="M114 113h6.5a7 7 0 0 1 0 14H114z"/>
+  </svg>
+</div>
+{%- endmacro %}

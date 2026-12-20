@@ -1,37 +1,21 @@
 <!doctype html>
 <html lang="en" data-theme="light">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Sign in to DRAIE — Disaster Resource Allocator & Inventory Engine">
-  <meta name="theme-color" content="#0a1120">
-  <title>Sign in · DRAIE</title>
-  <link rel="stylesheet" href="{{ url_for('static', path='app.css') }}">
-  <link rel="icon" href="{{ url_for('static', path='favicon.svg') }}" type="image/svg+xml">
-  <script>
-    (function () {
-      try {
-        var saved = localStorage.getItem("draie-theme");
-        var dark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
-        document.documentElement.dataset.theme = saved || (dark ? "dark" : "light");
-      } catch (error) {
-        document.documentElement.dataset.theme = "light";
-      }
-    })();
-  </script>
+  {% from "_auth.html" import auth_head, auth_art, theme_swap with context %}
+  {{ auth_head('Sign in · DRAIE', 'Sign in to DRAIE — Disaster Resource Allocator & Inventory Engine') }}
 </head>
 <body class="auth-body">
   {% from "_icons.html" import icon %}
-  <div class="auth-aurora" aria-hidden="true"></div>
+  <a class="skip-link" href="#login-form">Skip to sign-in form</a>
+  <div class="auth-aurora" aria-hidden="true"><span></span><span></span><span></span></div>
 
   <button class="icon-btn auth-theme" type="button" data-theme-toggle
           aria-label="Switch colour theme" aria-pressed="false">
-    <span class="icon-moon">{{ icon('moon', 18) }}</span>
-    <span class="icon-sun">{{ icon('sun', 18) }}</span>
+    {{ theme_swap(18) }}
   </button>
 
-  <main class="auth-shell">
-    <section class="auth-hero">
+  <main class="auth-shell" id="main-content">
+    <section class="auth-hero" aria-labelledby="auth-hero-title">
       <a class="brand" href="/login" aria-label="DRAIE home">
         <span class="brand-mark">D</span>
         <span>
@@ -40,14 +24,16 @@
         </span>
       </a>
 
-      <div>
+      <div class="auth-hero-copy">
         <span class="auth-pill">{{ icon('shield', 12) }} Multi-tenant relief platform</span>
-        <h1>Coordinate relief.<br>Never run dry.</h1>
+        <h1 id="auth-hero-title">Coordinate relief.<br>Never run dry.</h1>
         <p class="auth-tagline">
           A single, live picture of inventory, regions and dispatches for every
           organization in your relief network.
         </p>
       </div>
+
+      {{ auth_art() }}
 
       <ul class="auth-features">
         <li class="auth-feature">
@@ -80,74 +66,99 @@
       </div>
     </section>
 
-    <section class="auth-card">
+    <section class="auth-card" aria-labelledby="auth-title">
       <div class="auth-card-head">
-        <h2>Sign in</h2>
-        <p>Welcome back. Use your DRAIE account to continue.</p>
+        <span class="auth-card-eyebrow">{{ icon('key', 12) }} Welcome back</span>
+        <h2 id="auth-title">Sign in</h2>
+        <p>Use your DRAIE account to open your organization's workspace.</p>
       </div>
 
-      {% if error %}
-        <div class="flash flash-error" role="alert">
-          {{ icon('alert', 15) }}
-          <span class="flash-text">{{ error }}</span>
-        </div>
-      {% endif %}
       {% if notice %}
-        <div class="flash flash-success" role="status">
-          {{ icon('check-circle', 15) }}
+        <div class="auth-alert auth-alert-success" role="status">
+          <span class="success-check" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="22" height="22" focusable="false">
+              <circle cx="12" cy="12" r="10"/>
+              <path d="m7.5 12.5 3 3 6-6.5"/>
+            </svg>
+          </span>
           <span class="flash-text">{{ notice }}</span>
         </div>
       {% endif %}
 
-      <form method="post" action="/login" class="stack">
+      {% if error %}
+        <div class="auth-alert auth-alert-error" id="login-error" role="alert">
+          {{ icon('alert', 16) }}
+          <span class="flash-text">{{ error }}</span>
+        </div>
+      {% endif %}
+
+      <form method="post" action="/login" class="auth-form" id="login-form" data-loading-form>
         <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
         <input type="hidden" name="next" value="{{ next_url }}">
 
-        <label class="form-field">
-          <span class="field-label">Username</span>
-          <input name="username" value="{{ username }}" autocomplete="username"
-                 required autofocus placeholder="e.g. admin">
-        </label>
+        <div class="form-field">
+          <label class="field-label" for="login-username">Username</label>
+          <div class="input-wrap has-icon">
+            <span class="input-icon" aria-hidden="true">{{ icon('user', 16) }}</span>
+            <input id="login-username" name="username" type="text" value="{{ username }}"
+                   autocomplete="username" autocapitalize="none" spellcheck="false"
+                   required {% if not error %}autofocus{% endif %} placeholder="e.g. admin"
+                   {% if error %}aria-invalid="true" aria-describedby="login-error"{% endif %}>
+          </div>
+        </div>
 
-        <label class="form-field">
-          <span class="field-label">Password</span>
-          <div class="input-wrap has-toggle">
-            <input name="password" type="password" autocomplete="current-password"
-                   required placeholder="Your password">
+        <div class="form-field">
+          <label class="field-label" for="login-password">Password</label>
+          <div class="input-wrap has-icon has-toggle">
+            <span class="input-icon" aria-hidden="true">{{ icon('lock', 16) }}</span>
+            <input id="login-password" name="password" type="password"
+                   autocomplete="current-password" required placeholder="Your password"
+                   {% if error %}autofocus aria-invalid="true" aria-describedby="login-error"{% endif %}>
             <button class="password-toggle" type="button" data-toggle-password
-                    aria-label="Show password">
-              <span data-eye="open">{{ icon('eye', 16) }}</span>
-              <span data-eye="closed" hidden>{{ icon('eye-off', 16) }}</span>
+                    aria-controls="login-password" aria-pressed="false" aria-label="Show password">
+              <span class="eye-swap" aria-hidden="true">
+                <span data-eye="open">{{ icon('eye', 16) }}</span>
+                <span data-eye="closed">{{ icon('eye-off', 16) }}</span>
+              </span>
             </button>
           </div>
-        </label>
+        </div>
 
-        <button class="btn btn-primary btn-block" type="submit">
-          {{ icon('arrow-right', 15) }} Sign in
+        <p class="auth-hint">
+          {{ icon('shield', 13) }}
+          <span>On a shared device? Sign out from the sidebar when you're done.</span>
+        </p>
+
+        <button class="btn btn-primary btn-block btn-lg" type="submit"
+                data-loading-text="Signing in…">
+          <span class="btn-spinner" aria-hidden="true"></span>
+          <span class="btn-label">Sign in {{ icon('arrow-right', 15) }}</span>
         </button>
       </form>
 
-      <div class="auth-demo">
-        <strong>{{ icon('key', 12) }} Demo accounts</strong>
+      <div class="auth-demo" role="group" aria-labelledby="demo-title">
+        <p class="auth-demo-title" id="demo-title">{{ icon('sparkles', 12) }} Try a demo account</p>
         <div class="auth-demo-grid">
-          <button class="demo-chip" type="button"
-                  data-fill-user="admin" data-fill-password="{{ settings.default_password }}">
+          <button class="demo-chip" type="button" data-fill-target="#login-form"
+                  data-fill-user="admin" data-fill-password="{{ settings.default_password }}"
+                  aria-label="Fill in the Administrator demo account">
             <span class="demo-avatar">A</span>
             <span>
               <strong>Administrator</strong>
               <small>admin · full network</small>
             </span>
           </button>
-          <button class="demo-chip" type="button"
-                  data-fill-user="manager" data-fill-password="{{ settings.default_password }}">
-            <span class="demo-avatar">M</span>
+          <button class="demo-chip" type="button" data-fill-target="#login-form"
+                  data-fill-user="manager" data-fill-password="{{ settings.default_password }}"
+                  aria-label="Fill in the Manager demo account">
+            <span class="demo-avatar demo-avatar-alt">M</span>
             <span>
               <strong>Manager</strong>
               <small>manager · own organization</small>
             </span>
           </button>
         </div>
-        <p style="margin-top:8px">Click an account to fill the form. Both use
+        <p class="auth-demo-note">Fills the form without signing in. Both use
           <code>{{ settings.default_password }}</code>.</p>
       </div>
 
@@ -157,6 +168,7 @@
     </section>
   </main>
 
+  <p class="sr-only" aria-live="polite" data-announcer></p>
   <script src="{{ url_for('static', path='app.js') }}" defer></script>
 </body>
 </html>
