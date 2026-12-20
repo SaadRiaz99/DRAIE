@@ -2941,7 +2941,7 @@ input.is-filled { border-color: var(--accent); }
   .auth-figure-img { max-height: 250px; }
   .auth-highlights { display: none; }
   .auth-float-layer .fc-pos-3 { display: none; }
-  .float-card { width: 210px; }
+  .float-card { width: 236px; }
   .auth-main { min-height: 0; padding: 18px 24px 20px; }
   .auth-panel { padding: 28px 0 36px; justify-content: flex-start; }
 }
@@ -2957,7 +2957,10 @@ input.is-filled { border-color: var(--accent); }
   .auth-figure-img { max-height: 170px; }
   .auth-float-layer { display: none; }
   .auth-main { padding: 14px 16px 18px; }
-  .auth-main-top { position: absolute; top: -56px; right: 16px; }
+  .auth-page { position: relative; }
+  .auth-main { position: static; }
+  .auth-main-top { position: absolute; top: 13px; right: 16px; z-index: 2; }
+  .auth-main-top .icon-btn { width: 38px; height: 38px; }
   .auth-panel { padding: 18px 0 28px; gap: 16px; }
   .auth-panel-head h2 { font-size: 24px; }
   .auth-panel-head p { font-size: 13px; }
