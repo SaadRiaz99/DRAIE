@@ -2650,3 +2650,48 @@ input.is-filled { border-color: var(--accent); }
 @media (prefers-reduced-motion: no-preference) {
   .btn-glow:hover::after { animation: sheen 900ms var(--ease-standard); }
 }
+
+/* Demo account cards */
+.demo-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.demo-card {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+  padding: 11px 12px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  box-shadow: var(--shadow-xs);
+  transition: border-color var(--motion-fast) ease, transform var(--motion-base) var(--ease-standard),
+              background var(--motion-fast) ease;
+}
+.demo-card img { flex: none; border-radius: 12px; transition: transform var(--motion-base) var(--ease-emphasized); }
+.demo-card-body { min-width: 0; flex: 1; }
+.demo-card strong { display: block; font-size: 13px; line-height: 1.25; }
+.demo-card small { display: block; font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.demo-card-go {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  flex: none;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  background: var(--accent);
+  opacity: 0;
+  transform: scale(.4);
+  transition: opacity var(--motion-fast) ease, transform var(--motion-base) var(--ease-emphasized);
+}
+.demo-card:hover { border-color: rgba(79, 70, 229, .45); transform: translateY(-2px); }
+.demo-card:hover img { transform: rotate(-6deg) scale(1.05); }
+.demo-card:active { transform: scale(.98); }
+.demo-card.is-selected { border-color: var(--accent); background: var(--accent-soft); }
+.demo-card.is-selected .demo-card-go { opacity: 1; transform: none; }

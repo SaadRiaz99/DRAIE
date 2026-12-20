@@ -426,7 +426,7 @@
   /* ------------------------------------------------------------------ */
   document.addEventListener("pointerdown", function (event) {
     if (!motionOK() || event.button !== 0) return;
-    const target = event.target.closest(".btn, .demo-chip, .chip, .quick-action");
+    const target = event.target.closest(".btn, .demo-chip, .demo-card, .chip, .quick-action");
     if (!target || target.disabled) return;
     const rect = target.getBoundingClientRect();
     const size = Math.max(rect.width, rect.height) * 2;
