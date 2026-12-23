@@ -1930,13 +1930,13 @@ input.is-filled { border-color: var(--accent); }
 /* --------------------------------------------------------------------------
    15. Responsive
    -------------------------------------------------------------------------- */
-@media (max-width: 1280px) {
+@media screen and (max-width: 1280px) {
   .cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .cards.cards-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .dashboard-grid { grid-template-columns: 1.25fr .75fr; }
 }
 
-@media (max-width: 1080px) {
+@media screen and (max-width: 1080px) {
   .sidebar { --sidebar-width: 240px; }
   .main { padding: 22px 22px 16px; }
   .search-field input[type="search"] { width: 220px; }
@@ -1944,7 +1944,7 @@ input.is-filled { border-color: var(--accent); }
   .dashboard-grid { grid-template-columns: 1fr; }
 }
 
-@media (max-width: 900px) {
+@media screen and (max-width: 900px) {
   .sidebar {
     position: fixed;
     left: 0;
@@ -1977,7 +1977,7 @@ input.is-filled { border-color: var(--accent); }
   
 }
 
-@media (max-width: 720px) {
+@media screen and (max-width: 720px) {
   .cards,
   .cards.cards-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .topbar { flex-wrap: wrap; }
@@ -2036,7 +2036,7 @@ input.is-filled { border-color: var(--accent); }
   .data-table.stackable .meter { max-width: 150px; }
 }
 
-@media (max-width: 600px) {
+@media screen and (max-width: 600px) {
   
   
   
@@ -2047,7 +2047,7 @@ input.is-filled { border-color: var(--accent); }
   .confirm-actions .btn { width: 100%; }
 }
 
-@media (max-width: 480px) {
+@media screen and (max-width: 480px) {
   .cards,
   .cards.cards-4 { grid-template-columns: 1fr; }
   
@@ -2804,3 +2804,46 @@ input.is-filled { border-color: var(--accent); }
 @media (min-width: 1025px) and (min-height: 1000px) {
   .auth-figure-img { max-width: min(100%, 720px); max-height: min(100%, 560px); }
 }
+
+/* ==================================================================== */
+/* 17. Print                                                             */
+/* Lists, audit logs and dashboards print as plain light documents:     */
+/* no navigation, controls, motion or shadows, and table rows kept      */
+/* whole. The app's narrow-width rules are screen-only, so tables keep  */
+/* their columns on paper.                                               */
+/* ==================================================================== */
+@media print {
+  :root, [data-theme="dark"] {
+    color-scheme: light;
+    --bg: #ffffff;
+    --surface: #ffffff;
+    --surface-2: #f6f7fb;
+    --text: #0f172a;
+    --muted: #475569;
+    --border: #cbd5e1;
+  }
+  @page { margin: 14mm; }
+  html, body { background: #fff !important; color: #0f172a; }
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+  }
+
+  .sidebar, .sidebar-backdrop, .menu-btn, .topbar-actions,
+  .skip-link, .toast-region, .toolbar, .panel-heading-actions,
+  .actions-col, .row-actions, .confirm-dialog, .ripple,
+  .chip-row, .empty-state .btn, .live-bar { display: none !important; }
+
+  .layout { display: block; min-height: 0; }
+  .main { padding: 0; }
+  .topbar { margin-bottom: 12px; }
+  .panel, .stat-card { break-inside: avoid; border-color: #cbd5e1; }
+  .data-table { font-size: 11px; }
+  .data-table thead { display: table-header-group; }
+  .data-table tr { break-inside: avoid; }
+  .app-footer { border-top: 1px solid #cbd5e1; color: #475569; }
+  a { color: inherit; text-decoration: none; }
+}
+
