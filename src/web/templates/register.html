@@ -112,7 +112,7 @@
             <span class="field-label">Organization code <span class="required">*</span></span>
             <input name="code" value="{{ values.get('code', '') }}"
                    required maxlength="12" placeholder="e.g. HOPE-01"
-                   pattern="[A-Za-z0-9-]{2,12}">
+                   pattern="[A-Za-z0-9\-]{2,12}">
             <small class="help">2–12 letters, digits or hyphens. Identifies the tenant.</small>
           </label>
 
@@ -149,7 +149,7 @@
             <input name="username" value="{{ values.get('username', '') }}"
                    required maxlength="32" autocomplete="username"
                    placeholder="e.g. amna"
-                   pattern="[A-Za-z0-9._-]{3,32}">
+                   pattern="[A-Za-z0-9._\-]{3,32}">
             <small class="help">3–32 letters, digits, dots, underscores or hyphens.</small>
           </label>
 
